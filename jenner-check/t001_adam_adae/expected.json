@@ -1,0 +1,17 @@
+{
+  "_captured_at": "2026-11-29T09:06:46.556940Z",
+  "_captured_run_id": "r_106491a236c24a499c85a3bea192c6dc",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set ADAM.ADAE has 5 observations and 8 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

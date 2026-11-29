@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_tfl_t_pop",
+  "source_file": "prod/tfl/t_pop.sas",
+  "source_blob_sha": "0777c357556bb4e70d66138a289c95e65c61ff05",
+  "source_commit": "9fd1a0fdb0ef496bc1dab11a2955950261b84099",
+  "notes": "Age-group demographics table with macro age_data and PROC REPORT on a 13-subject mock ADSL and mock metadata; domino.sas include removed, tfl_metadata macro inlined in autoexec, PDF path made relative"
+}

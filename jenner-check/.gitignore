@@ -1,0 +1,5 @@
+*_response.json
+response.json
+*.parquet
+*.pdf
+*.sas7bdat

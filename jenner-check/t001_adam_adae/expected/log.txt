@@ -1,0 +1,143 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* stand-in for the libraries domino.sas defines: SDTM and ADAM */
+4          libname sdtm ".";
+NOTE: Library SDTM assigned path=..
+5          libname adam ".";
+NOTE: Library ADAM assigned path=..
+6          data sdtm.dm;
+7            length usubjid $12 actarm $24 sex $1;
+8            input usubjid $ actarm & $24. sex $ age;
+9            datalines;
+14         ;
+15         run;
+NOTE: DATA SDTM.DM
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set SDTM.DM has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+16         data sdtm.ae;
+17           length usubjid $12 aeterm $20;
+18           input usubjid $ aeterm $ aestdy;
+19           datalines;
+25         ;
+26         run;
+NOTE: DATA SDTM.AE
+
+NOTE: Processing inline DATALINES (5 lines)
+
+NOTE: The data set SDTM.AE has 5 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+27         data sdtm.ex;
+28           length usubjid $12;
+29           input usubjid $ visitnum exdose;
+30           datalines;
+36         ;
+37         run;
+NOTE: DATA SDTM.EX
+
+NOTE: Processing inline DATALINES (5 lines)
+
+NOTE: The data set SDTM.EX has 5 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+38         proc sort data=sdtm.ex; by usubjid visitnum; run;
+NOTE: PROC SORT data=SDTM.EX
+
+NOTE: There were 5 observations read from the data set SDTM.EX.
+NOTE: The data set SDTM.EX has 5 observations and 3 variables.
+NOTE: PROC SORT statement used.
+39         data adam.adsl;
+40           set sdtm.dm;
+41         run;
+NOTE: DATA ADAM.ADSL
+
+
+NOTE: There were 4 observations read from the data set SDTM.DM.
+NOTE: The data set ADAM.ADSL has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+42
+43         /*****************************************************************************\
+44         *  ____                  _
+45         * |  _ \  ___  _ __ ___ (_)_ __   ___
+46         * | | | |/ _ \| '_ ` _ \| | '_ \ / _ \
+47         * | |_| | (_) | | | | | | | | | | (_) |
+48         * |____/ \___/|_| |_| |_|_|_| |_|\___/
+49         * ____________________________________________________________________________
+50         * Sponsor              : Domino
+51         * Study                : CDISC01
+52         * Program              : ADAE.sas
+53         * Purpose              : Create ADaM ADAE dummy dataset
+54         * ____________________________________________________________________________
+55         * DESCRIPTION
+56         *
+57         * Input files:  SDTM.AE
+58         *				SDTM.EX
+59         *               ADaM.ADSL
+60         *
+61         * Output files: ADaM.ADAE
+62         *
+63         * Macros:       None
+64         *
+65         * Assumptions:
+66         *
+67         * ____________________________________________________________________________
+68         * PROGRAM HISTORY
+69         *  10MAY2023  | Megan Harries  | Original
+70         * ----------------------------------------------------------------------------
+71         \*****************************************************************************/
+72
+73         *********;
+74         ** Setup environment including libraries for this reporting effort;
+75         *********;
+76
+77         data adae;
+78         	merge adam.adsl sdtm.ae (in = ae);
+79         		by usubjid;
+80         	if ae;
+81         	if 1 <= aestdy < 13 then visitnum = 3;
+82         	else if 13 <= aestdy < 161 then visitnum = 4;
+83         	else if 162 <= aestdy then visitnum = 12;
+84         run;
+NOTE: DATA WORK.ADAE
+
+
+NOTE: There were 4 observations read from the data set ADAM.ADSL.
+NOTE: There were 5 observations read from the data set SDTM.AE.
+NOTE: The data set WORK.ADAE has 5 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+85
+86         proc sort data = adae out = adae_s;
+87         	by usubjid visitnum;
+88         run;
+NOTE: PROC SORT data=WORK.ADAE
+
+NOTE: There were 5 observations read from the data set WORK.ADAE.
+NOTE: The data set WORK.ADAE_S has 5 observations and 7 variables.
+NOTE: PROC SORT statement used.
+89
+90         data adam.adae;
+91         	merge adae_s (in = ae) sdtm.ex;
+92         	by usubjid visitnum;
+93         	if ae;
+94         run;
+NOTE: DATA ADAM.ADAE
+
+
+NOTE: There were 5 observations read from the data set WORK.ADAE_S.
+NOTE: There were 5 observations read from the data set SDTM.EX.
+NOTE: The data set ADAM.ADAE has 5 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
